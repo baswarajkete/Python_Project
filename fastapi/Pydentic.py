@@ -519,3 +519,19 @@ s = config(ram='5 GB')
 print(s.ram.human_readable())#GibiByte
 print(s.ram.human_readable(decimal=True))
 
+#---------------------------------------------------------------------------------------
+#JSON
+from pydantic import Json
+import json
+class confiq(BaseModel):
+     set: Json[dict[str,int]]
+
+s = confiq(set='{"age":12, "sub":12}')
+print(s)
+data = {
+     "id": 12,
+     "no": 123,
+     "salary": 12323
+}
+s2 = confiq(set=json.dumps(data)) #json.dumps()	Python object → JSON string
+print(s2)
