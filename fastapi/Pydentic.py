@@ -418,3 +418,104 @@ p1 = Strict_user(user_id=10, emp_id=10)
 p2 = Strict_user(user_id=20, emp_id=20)
 print(p1)
 print(p2)
+
+#--------------------------------------------------------------------------------------
+#Literals
+from typing import Literal
+from pydantic import BaseModel,Field, ValidationError
+
+class Student(BaseModel):
+     name : str
+     mode: Literal['Online', 'Offline']
+
+stu_data = {
+     'name': "Ram",
+     'mode': 'online'
+}
+
+try:
+     s1 = Student(**stu_data)
+     print(s1)
+except ValidationError as e:
+     print(f"Total error count: {e.error_count()}")
+     for err in e.errors():
+          print(f"{err['loc']} --> {err['msg']}")
+
+#------------------------------------------------------------------------------------------
+#Enum
+
+from enum import StrEnum
+
+class Feestatus(StrEnum):
+     PENDING= 'pending'
+     Paid= 'paid'
+     FAILED= 'failed'
+class Student(BaseModel):
+     name: str
+     status: Feestatus
+s1 = Student(name='ram',status=Feestatus.Paid)
+print(s1)
+s2 = Student(name='ram',status='failed')
+print(s2)
+print('-'*50)
+#-----------------------------------------------------------------------------------------
+## Date validation
+from pydantic import PastDate, FutureDate
+
+class Person(BaseModel):
+     name: str
+     dob: PastDate
+p = Person(name="ram", dob='2025-10-17')
+print(p)
+print('-'*50)
+class Person(BaseModel):
+     name: str
+     dob: FutureDate
+p2 = Person(name="ram", dob='2027-10-17')
+print(p2)
+
+#--------------------------------------------------------------------------------------------
+#SecretStr
+from pydantic import BaseModel,SecretStr
+
+class login(BaseModel):
+     name: str
+     password: SecretStr
+s = login(name= 'Ram', password='12345689')
+print(s)
+
+#--------------------------------------------------------------------------------------------
+#Https
+from pydantic import BaseModel,HttpUrl
+class Websites(BaseModel):
+     site: str
+     url: HttpUrl
+s = Websites(site='Google.com',url='https://google.com')
+print(s)
+s2 = Websites(site='Google.com',url='http://google.com')
+print(s2)
+
+try:
+     s3 = Websites(site='Google.com',url='www.google.com')
+     print(s3)
+except ValidationError as e:
+     print(e.errors())
+
+#-------------------------------------------------------------------------------------
+#EmailStr
+from pydantic import EmailStr
+class Student(BaseModel):
+     email: EmailStr
+s = Student(email='baswwraj@kete.com')
+print(s)
+print('-'*50)
+#------------------------------------------------------------------------------------
+#bytesize
+from pydantic import ByteSize
+
+class config(BaseModel):
+     ram: ByteSize
+s = config(ram='5 GB')
+print(s.ram.human_readable())#GibiByte
+print(s.ram.human_readable(decimal=True))
+
