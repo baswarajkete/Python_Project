@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Aarav Sharma",
+    "emp_id": 1001,
+    "mobile_no": "9000000001",
+    "department": "Engineering",
+    "role": "Software Engineer"
+  },
+  {
+    "name": "Priya Patel",
+    "emp_id": 1002,
+    "mobile_no": "9000000002",
+    "department": "Quality Assurance",
+    "role": "QA Analyst"
+  },
+  {
+    "name": "Rohan Deshmukh",
+    "emp_id": 1003,
+    "mobile_no": "9000000003",
+    "department": "Human Resources",
+    "role": "HR Executive"
+  },
+  {
+    "name": "Sneha Kulkarni",
+    "emp_id": 1004,
+    "mobile_no": "9000000004",
+    "department": "Finance",
+    "role": "Financial Analyst"
+  },
+  {
+    "name": "Vikram Joshi",
+    "emp_id": 1005,
+    "mobile_no": "9000000005",
+    "department": "Information Technology",
+    "role": "System Administrator"
+  }
+]

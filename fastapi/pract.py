@@ -165,3 +165,4 @@ class NewClass(BaseModel):
 p = NewClass(request_id=101,class_prob=[0.1,0.2], embadding=[0.3,0.6,0.4])
 #p.class_prob.append("kaa")
 print(p.class_prob)
+#-----------------------------------------------------------------------------------------
