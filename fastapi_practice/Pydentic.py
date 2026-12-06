@@ -237,7 +237,7 @@ class LLMChatRequest(BaseModel):
     temperature: float = 0.7
     max_tokens: int | None = None          # None = let provider use model default
     system_prompt: str | None = None       # Optional system instruction
-    stop_sequences: list[int] = Field(default_factory=list)
+    stop_sequences: list[int] = Field(default_factory=list[int])
 
     # Auto-generated metadata per request
     trace_id: UUID = Field(default_factory=uuid4)
@@ -394,7 +394,6 @@ class NewClass(BaseModel):
      class_prob: list[ProbVal] = Field(min_length=2, max_length=10)
      embadding: list[ProbVal] = Field(min_length=3,max_length=6, repr=False)
 
-
 p = NewClass(request_id=101,class_prob=[0.1,0.2], embadding=[0.3,0.6,0.4])
 print(p)
 
@@ -419,3 +418,280 @@ p1 = Strict_user(user_id=10, emp_id=10)
 p2 = Strict_user(user_id=20, emp_id=20)
 print(p1)
 print(p2)
+
+#--------------------------------------------------------------------------------------
+#Literals
+from typing import Literal
+from pydantic import BaseModel,Field, ValidationError
+
+class Student(BaseModel):
+     name : str
+     mode: Literal['Online', 'Offline']
+
+stu_data = {
+     'name': "Ram",
+     'mode': 'online'
+}
+
+try:
+     s1 = Student(**stu_data)
+     print(s1)
+except ValidationError as e:
+     print(f"Total error count: {e.error_count()}")
+     for err in e.errors():
+          print(f"{err['loc']} --> {err['msg']}")
+
+#------------------------------------------------------------------------------------------
+#Enum
+
+from enum import StrEnum
+
+class Feestatus(StrEnum):
+     PENDING= 'pending'
+     Paid= 'paid'
+     FAILED= 'failed'
+class Student(BaseModel):
+     name: str
+     status: Feestatus
+s1 = Student(name='ram',status=Feestatus.Paid)
+print(s1)
+s2 = Student(name='ram',status='failed')
+print(s2)
+print('-'*50)
+#-----------------------------------------------------------------------------------------
+## Date validation
+from pydantic import PastDate, FutureDate
+
+class Person(BaseModel):
+     name: str
+     dob: PastDate
+p = Person(name="ram", dob='2025-10-17')
+print(p)
+print('-'*50)
+class Person(BaseModel):
+     name: str
+     dob: FutureDate
+p2 = Person(name="ram", dob='2027-10-17')
+print(p2)
+
+#--------------------------------------------------------------------------------------------
+#SecretStr
+from pydantic import BaseModel,SecretStr
+
+class login(BaseModel):
+     name: str
+     password: SecretStr
+s = login(name= 'Ram', password='12345689')
+print(s)
+
+#--------------------------------------------------------------------------------------------
+#Https
+from pydantic import BaseModel,HttpUrl
+class Websites(BaseModel):
+     site: str
+     url: HttpUrl
+s = Websites(site='Google.com',url='https://google.com')
+print(s)
+s2 = Websites(site='Google.com',url='http://google.com')
+print(s2)
+
+try:
+     s3 = Websites(site='Google.com',url='www.google.com')
+     print(s3)
+except ValidationError as e:
+     print(e.errors())
+
+#-------------------------------------------------------------------------------------
+#EmailStr
+from pydantic import EmailStr
+class Student(BaseModel):
+     email: EmailStr
+s = Student(email='baswwraj@kete.com')
+print(s)
+print('-'*50)
+#------------------------------------------------------------------------------------
+#bytesize
+from pydantic import ByteSize
+
+class config(BaseModel):
+     ram: ByteSize
+s = config(ram='5 GB')
+print(s.ram.human_readable())#GibiByte
+print(s.ram.human_readable(decimal=True))
+
+#---------------------------------------------------------------------------------------
+#JSON
+from pydantic import Json
+import json
+class confiq(BaseModel):
+     set: Json[dict[str,int]]
+
+s = confiq(set='{"age":12, "sub":12}')
+print(s)
+data = {
+     "id": 12,
+     "no": 123,
+     "salary": 12323
+}
+s2 = confiq(set=json.dumps(data)) #json.dumps()	Python object → JSON string
+print(s2)
+
+from datetime import date 
+from uuid import UUID 
+from pydantic import BaseModel 
+
+
+# importing data 
+
+class Student(BaseModel):
+    name: str 
+    id: UUID 
+    dob: date 
+    gpa: float 
+
+# input dictionary 
+raw_dict = {
+    "id": "d15782d9-3d8f-4624-a88b-c8e836569df8",
+    "name":"Ram",
+    "dob": "2000-10-12",
+    "gpa": "3.8"
+}
+
+s1 = Student.model_validate(raw_dict)
+print(s1)
+
+print("-"*30)
+# input as Json 
+raw_json = '{"id":"d15782d9-3d8f-4624-a88b-c8e836569df8","name":"Ram","dob": "2000-10-12","gpa": "3.8"}'
+s2 = Student.model_validate_json(raw_json)
+print(s2)
+
+print("-"*50)
+
+# Exporting data from LLM 
+
+py_dict = s1.model_dump()
+print(py_dict)
+print(type(py_dict))
+print(py_dict["dob"])
+print(type(py_dict["dob"]))
+
+print("-"*30)
+
+json_safe_dict = s1.model_dump(mode="json")
+print(json_safe_dict)
+print(type(json_safe_dict["dob"]))
+
+print("-"*30)
+
+json_text = s1.model_dump_json()
+print(json_text)
+
+json_text = s1.model_dump_json(indent=2)
+print(json_text)
+
+print("-"*50)
+
+# Filtering Exports 
+
+class UserProfile(BaseModel):
+    username: str 
+    email: str 
+    role: str = "Student"
+    bio: str | None = None 
+    phone: str | None = None 
+
+u = UserProfile(
+    username="Ram",
+    email="ram@gmail.com",
+    bio=None)
+
+print(u)
+
+print(u.model_dump())
+print(u.model_dump(include={"username","role"}))
+print(u.model_dump(exclude={"email"}))
+print(u.model_dump(exclude_none=True))
+print(u.model_dump(exclude_defaults=True))
+print(u.model_dump(exclude_unset=True))
+
+print("-"*50)
+
+# Reading JSON File 
+
+from datetime import date 
+from pydantic import BaseModel, TypeAdapter 
+from uuid import UUID 
+from pathlib import Path 
+
+class StudentRecord(BaseModel):
+    id: UUID 
+    name: str 
+    date_of_birth: date 
+    GPA: float 
+    course: str | None = None 
+    department: str 
+    fees_paid: bool 
+
+# reading data file 
+r_json = Path(r"D:\BWT2026\AIML_batch_sessions\fastapi\data\students_v1.json").read_text()
+
+print(r_json)
+
+# Adapter creation
+stud_adapter = TypeAdapter(list[StudentRecord])
+students = stud_adapter.validate_json(r_json)
+
+print(students)
+
+for s in students: 
+    print(f"name: {s.name}, course: {s.course}")
+
+print("-"*50)
+
+# Nested Model 
+from pydantic import BaseModel 
+
+class Address(BaseModel):
+    city: str 
+    pincode: str 
+
+class Student(BaseModel):
+    name: str 
+    address: Address
+
+s = Student(name="Ram",
+address={"city": "Pune", "pincode":"411111"})
+print(s)
+
+print(s.address.city)
+
+print(s.model_dump())
+print(s.model_dump(exclude={"address":{"pincode"}}))
+
+
+print("-"* 50)
+
+class OrderItem(BaseModel):
+    name: str 
+    price: float 
+    internal_cost: float 
+
+class Order(BaseModel):
+    customer: str 
+    items:list[OrderItem] 
+
+o = Order(
+    customer="Ram",
+    items = [
+        {"name":"Book", "price":500, "internal_cost":200},
+        {"name":"Pen", "price":100, "internal_cost":50}
+    ]
+)
+
+print(o)
+
+print(o.model_dump())
+
+
+print(o.model_dump(exclude={"items":{"__all__":{"internal_cost"}}}))
